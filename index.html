@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Bundle 2026 - Win iPhone 17</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top, #1e293b, #0f172a, #020617);
+            overflow-x: hidden;
+            color: white;
+            touch-action: none;
+        }
+
+        /* --- Animations --- */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .delay-0 { animation-delay: 0s; }
+        .delay-1 { animation-delay: 1.5s; }
+        .delay-2 { animation-delay: 3s; }
+        .delay-3 { animation-delay: 4.5s; }
+
+        @keyframes fall {
+            to { transform: translateY(105vh); }
+        }
+
+        @keyframes drive {
+            0% { left: -20%; }
+            100% { left: 120%; }
+        }
+        .animate-drive {
+            animation: drive 4s linear infinite;
+        }
+
+        /* --- Styles --- */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        /* Phone Box Styles (Grid) */
+        .phone-box {
+            /* Вернул адаптивные размеры для сетки */
+            aspect-ratio: 9/16; 
+            width: 100%;
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s ease, border-color 0.3s, box-shadow 0.3s;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .phone-box:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: #3b82f6;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+        }
+        .box-content {
+            font-size: 5rem;
+            font-weight: 900;
+            background: linear-gradient(to bottom, #fff, #ffffff30);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Scratch Area */
+        #scratch-stage {
+            position: fixed; 
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+        }
+        
+        #scratch-container {
+            position: relative;
+            width: 300px;
+            height: 450px; 
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            background: #1e293b;
+        }
+        
+        #prize-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+            z-index: 1;
+        }
+        #scratch-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            z-index: 2;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* Packing Animation Styles */
+        .packing-stage {
+            display: none;
+            position: relative;
+            width: 300px;
+            height: 400px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+        
+        /* Картонная коробка для анимации */
+        #cardboard-box-anim {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px; /* Чуть увеличил размер коробки */
+            z-index: 20;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
+        }
+
+        .floating-iphone {
+            position: absolute;
+            top: 0px; 
+            left: 50%;
+            transform: translateX(-50%) scale(1.1);
+            width: 180px; 
+            z-index: 10;
+            transition: all 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.5));
+        }
+
+        /* Form Styles */
+        .glass-form {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Delivery Styles */
+        .delivery-truck-container {
+            position: relative;
+            width: 100%;
+            height: 100px;
+            overflow: hidden;
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+
+        /* Helper Classes */
+        .hidden { display: none !important; }
+        .opacity-0 { opacity: 0; }
+        .pointer-events-none { pointer-events: none; }
+        
+        .transition-fade {
+            transition: opacity 0.5s ease;
+        }
+
+    </style>
+</head>
+<body class="min-h-screen relative flex flex-col items-center pt-12 p-4">
+
+    <!-- Snow -->
+    <div id="snow-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- HEADER -->
+    <div id="header-container" class="relative text-center mb-12 z-[150] transition-all duration-500 pointer-events-none">
+        <div class="absolute -top-12 -right-8 w-20 h-20 transform rotate-12 drop-shadow-2xl z-20">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 80 C10 80 25 20 50 10 C75 20 90 80 90 80" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+                <circle cx="50" cy="10" r="12" fill="white"/>
+                <rect x="5" y="75" width="90" height="20" rx="10" fill="white"/>
+            </svg>
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-200 via-white to-blue-200 drop-shadow-lg">
+            Phone Bundle 2026
+        </h1>
+    </div>
+
+    <!-- STAGE 1: SELECTION GRID -->
+    <!-- Вернул обычную сетку (Grid) для 4-х карточек -->
+    <div id="grid-stage" class="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-4xl z-10 transition-fade my-auto pb-20">
+        <div onclick="startGame(this)" class="phone-box delay-0 animate-float"><div class="box-content">?</div></div>
+        <div onclick="startGame(this)" class="phone-box delay-1 animate-float"><div class="box-content">?</div></div>
+        <div onclick="startGame(this)" class="phone-box delay-2 animate-float"><div class="box-content">?</div></div>
+        <div onclick="startGame(this)" class="phone-box delay-3 animate-float"><div class="box-content">?</div></div>
+    </div>
+
+    <!-- STAGE 2: SCRATCH CARD -->
+    <div id="scratch-stage" class="hidden flex flex-col items-center">
+        <div id="scratch-container">
+            <img id="prize-image" src="https://i.postimg.cc/qRWsgnZP/cosmic-orange-hero-zoom.webp" alt="iPhone 17">
+            <canvas id="scratch-canvas" width="300" height="450"></canvas>
+        </div>
+    </div>
+
+    <!-- STAGE 3: PACKING ANIMATION -->
+    <div id="packing-stage" class="packing-stage z-10 my-auto">
+        <img id="anim-iphone" class="floating-iphone" src="https://i.postimg.cc/qRWsgnZP/cosmic-orange-hero-zoom.webp" alt="iPhone 17">
+        
+        <!-- ТОЛЬКО НОВАЯ КОРОБКА -->
+        <img id="cardboard-box-anim" src="https://i.postimg.cc/9QR170Fd/pngimg-com-box-PNG36.png" alt="Cardboard Box">
+    </div>
+
+    <!-- STAGE 4: FORM -->
+    <div id="form-stage" class="hidden w-full max-w-md z-20 my-auto">
+        <div class="glass-form p-8 rounded-2xl shadow-2xl transform transition-all duration-500 scale-95 opacity-0" id="form-content">
+            <h2 class="text-3xl font-bold text-center mb-2 text-white">iPhone 17 Secured!</h2>
+            <p class="text-gray-300 text-center mb-6 text-sm">Fill in your details for immediate shipping.</p>
+            
+            <form onsubmit="event.preventDefault(); showDelivery();" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-blue-300 uppercase mb-1">Full Name</label>
+                    <input type="text" class="w-full bg-slate-900/50 border border-slate-600 rounded p-3 text-white focus:outline-none focus:border-blue-500" value="John Doe" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-blue-300 uppercase mb-1">Shipping Address</label>
+                    <input type="text" class="w-full bg-slate-900/50 border border-slate-600 rounded p-3 text-white focus:outline-none focus:border-blue-500" value="1402 Camel Back Road Lost Hills" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-blue-300 uppercase mb-1">Email</label>
+                    <input type="email" class="w-full bg-slate-900/50 border border-slate-600 rounded p-3 text-white focus:outline-none focus:border-blue-500" value="Johnedopiesoip55@gami.com" required>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 py-4 rounded-xl font-bold text-lg shadow-lg mt-4 transform active:scale-95 transition">
+                    Claim My iPhone
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- STAGE 5: DELIVERY ANIMATION -->
+    <div id="delivery-stage" class="hidden w-full max-w-lg z-20 my-auto text-center px-4">
+        
+        <div class="delivery-truck-container mb-8">
+            <div id="delivery-truck" class="absolute bottom-2 left-0 text-blue-400 w-24">
+                <!-- SVG Грузовичок -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-blue-200">
+                    <rect x="1" y="3" width="15" height="13"></rect>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                    <!-- Подарок сверху -->
+                    <rect x="6" y="-2" width="6" height="5" fill="#fbbf24" stroke="none" class="animate-bounce" style="animation-duration: 1s;"></rect>
+                </svg>
+                <!-- Ветер -->
+                <div class="absolute top-1/2 -left-8 w-6 h-0.5 bg-white/30 rounded-full"></div>
+                <div class="absolute top-2/3 -left-12 w-8 h-0.5 bg-white/20 rounded-full"></div>
+            </div>
+            <!-- Дорога -->
+            <div class="absolute bottom-0 w-full h-0.5 bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
+        </div>
+
+        <h2 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-blue-100 to-blue-400 mb-6 drop-shadow-lg">
+            Ho-Ho-Hold Tight!
+        </h2>
+        
+        <p class="text-xl md:text-2xl text-blue-100 font-light mb-2">
+            Your winter miracle is on the way.
+        </p>
+        
+        <p class="text-sm text-slate-400 uppercase tracking-widest mb-8">
+            Estimated arrival: Before the snow melts
+        </p>
+
+        <div class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm">
+            <span class="relative flex h-3 w-3">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+            </span>
+            <span class="text-sm font-medium text-green-300">Live Status: En Route</span>
+        </div>
+
+    </div>
+
+    <script>
+        // --- LOGIC ---
+        function startGame(element) {
+            if (element.classList.contains('active-anim')) return;
+            element.classList.add('active-anim');
+
+            const rect = element.getBoundingClientRect();
+            const clone = element.cloneNode(true);
+            
+            clone.style.position = 'fixed';
+            clone.style.top = rect.top + 'px';
+            clone.style.left = rect.left + 'px';
+            clone.style.width = rect.width + 'px';
+            clone.style.height = rect.height + 'px';
+            clone.style.zIndex = '100';
+            clone.style.transition = 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)'; 
+            clone.style.margin = '0';
+            clone.classList.remove('animate-float'); 
+            
+            document.body.appendChild(clone);
+            document.getElementById('grid-stage').classList.add('opacity-0', 'pointer-events-none');
+            
+            requestAnimationFrame(() => {
+                const targetWidth = 300;
+                const targetHeight = 450;
+                const targetTop = (window.innerHeight - targetHeight) / 2;
+                const targetLeft = (window.innerWidth - targetWidth) / 2;
+
+                clone.style.top = targetTop + 'px';
+                clone.style.left = targetLeft + 'px';
+                clone.style.width = targetWidth + 'px';
+                clone.style.height = targetHeight + 'px';
+                clone.style.transform = 'scale(1)'; 
+                clone.style.borderRadius = '20px'; 
+            });
+
+            setTimeout(() => {
+                clone.remove();
+                document.getElementById('grid-stage').classList.add('hidden'); 
+                initScratchCard();
+            }, 400); 
+        }
+
+        // --- SCRATCH CARD LOGIC ---
+        function initScratchCard() {
+            const stage = document.getElementById('scratch-stage');
+            stage.classList.remove('hidden');
+
+            const canvas = document.getElementById('scratch-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+
+            const gradient = ctx.createLinearGradient(0, 0, width, height);
+            gradient.addColorStop(0, '#1e293b');
+            gradient.addColorStop(1, '#0f172a');
+            
+            ctx.fillStyle = gradient; 
+            ctx.fillRect(0, 0, width, height);
+            
+            ctx.font = '900 80px Outfit';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.textAlign = 'center';
+            ctx.fillText("?", width/2, height/2);
+            
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(1, 1, width-2, height-2);
+
+            let isDrawing = false;
+
+            function scratch(x, y) {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 60, 0, Math.PI * 2); 
+                ctx.fill();
+                checkReveal();
+            }
+
+            function getPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                let clientX = e.clientX;
+                let clientY = e.clientY;
+                
+                if (e.touches && e.touches.length > 0) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                }
+                
+                return {
+                    x: (clientX - rect.left) * (canvas.width / rect.width),
+                    y: (clientY - rect.top) * (canvas.height / rect.height)
+                };
+            }
+
+            const startDraw = (e) => { 
+                if(e.type === 'touchstart') e.preventDefault(); 
+                isDrawing = true; 
+                const pos = getPos(e); 
+                scratch(pos.x, pos.y); 
+            };
+            
+            const moveDraw = (e) => { 
+                if(e.type === 'touchmove') e.preventDefault();
+                if (isDrawing) { 
+                    const pos = getPos(e); 
+                    scratch(pos.x, pos.y); 
+                } 
+            };
+            
+            const endDraw = () => isDrawing = false;
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', moveDraw);
+            canvas.addEventListener('mouseup', endDraw);
+            canvas.addEventListener('mouseleave', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, {passive: false});
+            canvas.addEventListener('touchmove', moveDraw, {passive: false});
+            canvas.addEventListener('touchend', endDraw);
+        }
+
+        let revealed = false;
+        function checkReveal() {
+            if (revealed) return;
+            
+            const canvas = document.getElementById('scratch-canvas');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const imageData = ctx.getImageData(0, 0, w, h);
+            const pixels = imageData.data;
+            let transparentCount = 0;
+            
+            for (let i = 3; i < pixels.length; i += 400) {
+                if (pixels[i] < 128) transparentCount++;
+            }
+            
+            if (transparentCount > 15) {
+                revealed = true;
+                completeReveal();
+            }
+        }
+
+        function completeReveal() {
+            const canvas = document.getElementById('scratch-canvas');
+            canvas.style.transition = 'opacity 0.3s ease';
+            canvas.style.opacity = '0'; 
+
+            setTimeout(() => {
+                document.getElementById('scratch-stage').classList.add('hidden');
+                startPackingAnimation();
+            }, 300);
+        }
+
+        // --- PACKING ANIMATION ---
+        function startPackingAnimation() {
+            const stage = document.getElementById('packing-stage');
+            stage.style.display = 'block';
+            
+            const iphone = document.getElementById('anim-iphone');
+
+            // --- СБРОС СТИЛЕЙ АЙФОНА ---
+            iphone.style = ''; 
+            iphone.className = 'floating-iphone';
+            
+            // 2. Айфон падает ВНУТРЬ новой коробки и исчезает
+            setTimeout(() => {
+                // Падает вниз (translateY), уменьшается (scale) и исчезает (opacity)
+                iphone.style.transition = 'all 0.8s ease-in';
+                // Настраиваем падение так, чтобы он визуально оказался "внутри" коробки
+                iphone.style.transform = 'translateX(-50%) translateY(200px) scale(0.4)';
+                iphone.style.opacity = '0'; 
+            }, 800);
+
+            // Показываем форму в конце
+            setTimeout(() => {
+                stage.classList.add('transition-fade', 'opacity-0');
+                setTimeout(() => {
+                    stage.style.display = 'none';
+                    showForm();
+                }, 500);
+            }, 2500); 
+        }
+
+        function showForm() {
+            const stage = document.getElementById('form-stage');
+            const content = document.getElementById('form-content');
+            
+            stage.classList.remove('hidden');
+            
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+
+        // --- DELIVERY ANIMATION FUNCTION ---
+        function showDelivery() {
+            const formStage = document.getElementById('form-stage');
+            const deliveryStage = document.getElementById('delivery-stage');
+            const truck = document.getElementById('delivery-truck');
+
+            // 1. Hide Form
+            formStage.classList.add('transition-fade', 'opacity-0');
+            
+            setTimeout(() => {
+                formStage.classList.add('hidden');
+                deliveryStage.classList.remove('hidden');
+                
+                // 2. Show Delivery Stage & Start Truck
+                // Remove hidden first, then simple animation trigger via class
+                truck.classList.add('animate-drive');
+            }, 500);
+        }
+
+        // --- SNOW EFFECT ---
+        function createSnow() {
+            const container = document.getElementById('snow-container');
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes snowfall {
+                    0% { transform: translateY(-10px) translateX(-10px); opacity: 0; }
+                    20% { opacity: 0.8; }
+                    100% { transform: translateY(100vh) translateX(10px); opacity: 0.2; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            for (let i = 0; i < 40; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.innerHTML = '•';
+                snowflake.style.position = 'absolute';
+                snowflake.style.color = 'white';
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                snowflake.style.top = Math.random() * -20 + 'px';
+                snowflake.style.opacity = Math.random() * 0.5 + 0.3;
+                snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                snowflake.style.filter = `blur(${Math.random()}px)`;
+                snowflake.style.animation = `snowfall ${Math.random() * 5 + 8}s linear infinite`;
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(snowflake);
+            }
+        }
+        createSnow();
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>
